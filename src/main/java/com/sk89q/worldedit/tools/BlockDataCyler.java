@@ -51,19 +51,19 @@ public class BlockDataCyler implements DoubleActionBlockTool {
         int increment = forward ? 1 : -1;
         
         if (type == BlockID.LOG) {
-            data = (data + increment) % 3;
+            data = (data + increment + 3) % 3;
         } else if (type == BlockID.LEAVES) {
-            data = (data + increment) % 3;
+            data = (data + increment + 3) % 3;
         } else if (type == BlockID.SAPLING) {
             int saplingType = data & 0x03;
             int age = data & 0x0c;
-            data = (saplingType + increment) % 4 | age;
+            data = (saplingType + increment + 4) % 4 | age;
         } else if (type == BlockID.CACTUS) {
-            data = (data + increment) % 16;
+            data = (data + increment + 16) % 16;
         } else if (type == BlockID.SOIL) {
-            data = (data + increment) % 9;
+            data = (data + increment + 9) % 9;
         } else if (type == BlockID.CROPS) {
-            data = (data + increment) % 6;
+            data = (data + increment + 6) % 6;
         } else if (type == BlockID.MINECART_TRACKS) {
             if (data >= 6 && data <= 9) {
                 data = (data + increment) % 4 + 6;
@@ -72,20 +72,20 @@ public class BlockDataCyler implements DoubleActionBlockTool {
                 return true;
             }
         } else if (type == BlockID.WOODEN_STAIRS || type == BlockID.COBBLESTONE_STAIRS) {
-            data = (data + increment) % 4;
+            data = (data + increment + 4) % 4;
         } else if (type == BlockID.SIGN_POST) {
-            data = (data + increment) % 16;
+            data = (data + increment + 16) % 16;
         } else if (type == BlockID.WALL_SIGN) {
-            data = ((data + increment) - 2) % 4 + 2;
+            data = (data - 2 + increment + 4) % 4 + 2;
         } else if (type == BlockID.STEP) {
-            data = (data + increment) % 4;
+            data = (data + increment + 4) % 4;
         } else if (type == BlockID.DOUBLE_STEP) {
-            data = (data + increment) % 4;
+            data = (data + increment + 4) % 4;
         } else if (type == BlockID.FURNACE || type == BlockID.BURNING_FURNACE
                 || type == BlockID.DISPENSER) {
             data = (data + increment) % 4 + 2;
         } else if (type == BlockID.PUMPKIN || type == BlockID.JACKOLANTERN) {
-            data = (data + increment) % 4;
+            data = (data + increment + 4) % 4;
         } else if (type == BlockID.CLOTH) {
             if (forward) {
                 data = nextClothColor(data);
