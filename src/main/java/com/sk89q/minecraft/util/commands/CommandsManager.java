@@ -214,6 +214,14 @@ public abstract class CommandsManager<T> {
     }
     
     /**
+     * Get the commands nested under a command, or the root ones for null,
+     * keyed by every alias. Null if the command has none.
+     */
+    public Map<String, Method> getSubcommands(Method parent) {
+        return commands.get(parent);
+    }
+
+    /**
      * Get the usage string for a command.
      * 
      * @param args
@@ -221,7 +229,7 @@ public abstract class CommandsManager<T> {
      * @param cmd
      * @return
      */
-    protected String getUsage(String[] args, int level, Command cmd) {
+    public String getUsage(String[] args, int level, Command cmd) {
         StringBuilder command = new StringBuilder();
         
         command.append("/");
@@ -373,7 +381,9 @@ public abstract class CommandsManager<T> {
         int argsCount = args.length - 1 - level;
 
         if (method.isAnnotationPresent(NestedCommand.class)) {
-            if (argsCount == 0) {
+            if (argsCount == 1 && args[level + 1].equals("-h")) {
+                throw new CommandHelpException();
+            } else if (argsCount == 0) {
                 throw new MissingNestedCommandException("Sub-command required.", 
                         getNestedUsage(args, level, method, player));
             } else {
@@ -398,6 +408,11 @@ public abstract class CommandsManager<T> {
                         flags = removePortionOfArray(flags, i + 1, i + 1, null);
                     }
                 }
+            }
+
+            // Commands that use h as a flag of their own keep it
+            if (cmd.flags().indexOf('h') == -1 && Arrays.asList(newArgs).contains("-h")) {
+                throw new CommandHelpException();
             }
 
             CommandContext context = new CommandContext(newArgs, valueFlags);
