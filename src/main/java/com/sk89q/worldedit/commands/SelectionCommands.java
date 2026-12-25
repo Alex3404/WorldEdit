@@ -42,6 +42,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/pos1"},
         usage = "[coordinates]",
+        help = "Sets selection point 1 to the block you stand in, or to x,y,z.",
         desc = "Set position 1",
         min = 0,
         max = 1
@@ -77,6 +78,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/pos2"},
         usage = "[coordinates]",
+        help = "Sets selection point 2 to the block you stand in, or to x,y,z.",
         desc = "Set position 2",
         min = 0,
         max = 1
@@ -114,6 +116,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/hpos1"},
         usage = "",
+        help = "Sets selection point 1 to the block you are looking at.",
         desc = "Set position 1 to targeted block",
         min = 0,
         max = 0
@@ -142,6 +145,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/hpos2"},
         usage = "",
+        help = "Sets selection point 2 to the block you are looking at.",
         desc = "Set position 2 to targeted block",
         min = 0,
         max = 0
@@ -171,6 +175,7 @@ public class SelectionCommands {
         aliases = {"/chunk"},
         usage = "",
         flags = "s",
+        help = "Selects the chunk you stand in, from bedrock to sky. -s instead widens your selection to whole chunks.",
         desc = "Set the selection to your current chunk. The -s flag extends your current selection to the encompassed chunks.",
         min = 0,
         max = 0
@@ -217,6 +222,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/wand"},
         usage = "",
+        help = "Gives you the selection wand: left-click sets point 1, right-click point 2.",
         desc = "Get the wand object",
         min = 0,
         max = 0
@@ -233,6 +239,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"toggleeditwand"},
         usage = "",
+        help = "Turns the wand's selecting on or off, so you can use the item normally.",
         desc = "Toggle functionality of the edit wand",
         min = 0,
         max = 0
@@ -254,6 +261,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/expand"},
         usage = "<amount> [reverse-amount] <direction>",
+        help = "Grows the selection by <amount> toward a direction; [reverse-amount] grows the other side too. //expand vert covers bedrock to sky. Direction is north, south, east, west, up or down; by default the way you look. ",
         desc = "Expand the selection area",
         min = 1,
         max = 3
@@ -326,6 +334,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/contract"},
         usage = "<amount> [reverse-amount] [direction]",
+        help = "Shrinks the selection by <amount> toward a direction; [reverse-amount] shrinks the other side too. Direction is north, south, east, west, up or down; by default the way you look. ",
         desc = "Contract the selection area",
         min = 1,
         max = 3
@@ -378,6 +387,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/shift"},
         usage = "<amount> [direction]",
+        help = "Moves the selection, not the blocks, by <amount>. Direction is north, south, east, west, up or down; by default the way you look. ",
         desc = "Shift the selection area",
         min = 1,
         max = 2
@@ -413,6 +423,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/outset"},
         usage = "<amount>",
+        help = "Grows the selection on every side. -h only horizontally, -v only vertically.",
         desc = "Outset the selection area",
         flags = "hv",
         min = 1,
@@ -452,6 +463,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/inset"},
         usage = "<amount>",
+        help = "Shrinks the selection on every side. -h only horizontally, -v only vertically.",
         desc = "Inset the selection area",
         flags = "hv",
         min = 1,
@@ -487,6 +499,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/size"},
         usage = "",
+        help = "Shows the selection's corners, size and block count.",
         desc = "Get information about the selection",
         min = 0,
         max = 0
@@ -515,6 +528,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/count"},
         usage = "<block>",
+        help = "Counts how many of a block are in the selection, such as //count stone.",
         desc = "Counts the number of a certain type of block",
         min = 1,
         max = 1
@@ -533,6 +547,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/distr"},
         usage = "",
+        help = "Shows what the selection is made of, by block type. -c writes it to the server log instead.",
         desc = "Get the distribution of blocks in the selection",
         flags = "c",
         min = 0,
@@ -577,6 +592,7 @@ public class SelectionCommands {
     @Command(
         aliases = {"/sel", ","},
         usage = "[type]",
+        help = "Changes the selection shape: cuboid (two corners) or poly (2D polygon).",
         desc = "Choose a region selector",
         min = 1,
         max = 1
