@@ -121,6 +121,9 @@ public class LocalSession {
      * @param editSession
      */
     public void remember(EditSession editSession) {
+        // The inventory is only written on a flush
+        flush(editSession.getBlockBag());
+
         // Don't store anything if no changes were made
         if (editSession.size() == 0) { return; }
 
@@ -141,6 +144,12 @@ public class LocalSession {
      * @param newBlockBag
      * @return whether anything was undone
      */
+    private static void flush(BlockBag blockBag) {
+        if (blockBag != null) {
+            blockBag.flushChanges();
+        }
+    }
+
     public EditSession undo(BlockBag newBlockBag) {
         --historyPointer;
         if (historyPointer >= 0) {
@@ -150,6 +159,7 @@ public class LocalSession {
             newEditSession.enableQueue();
             newEditSession.setFastMode(fastMode);
             editSession.undo(newEditSession);
+            flush(newBlockBag);
             return editSession;
         } else {
             historyPointer = 0;
@@ -171,6 +181,7 @@ public class LocalSession {
             newEditSession.enableQueue();
             newEditSession.setFastMode(fastMode);
             editSession.redo(newEditSession);
+            flush(newBlockBag);
             ++historyPointer;
             return editSession;
         }
