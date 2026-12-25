@@ -90,9 +90,6 @@ public class BukkitConfiguration extends LocalConfiguration {
             snapshotRepo = new SnapshotRepository(snapshotsDir);
         }
 
-        String type = config.getString("shell-save-type", "").trim();
-        shellSaveType = type.equals("") ? null : type;
-
         String logFile = config.getString("logging.file", "");
         if (!logFile.equals("")) {
             try {
