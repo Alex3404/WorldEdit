@@ -57,6 +57,8 @@ public class WorldEdit {
      */
     private static String version;
     
+    private static final int MAX_SMOOTH_ITERATIONS = 20;
+
     /**
      * Interface to the server.
      */
@@ -71,6 +73,7 @@ public class WorldEdit {
      * List of commands.
      */
     private CommandsManager<LocalPlayer> commands;
+    private final CommandHelp help;
     
     /**
      * Stores a list of WorldEdit sessions, keyed by players' names. Sessions
@@ -172,6 +175,7 @@ public class WorldEdit {
         commands.register(ToolUtilCommands.class);
         commands.register(ToolCommands.class);
         commands.register(UtilityCommands.class);
+        help = new CommandHelp(commands);
     }
     
     /*
@@ -616,7 +620,7 @@ public class WorldEdit {
     public File getSafeSaveFile(LocalPlayer player, File dir, String filename,
             String defaultExt, String[] extensions)
             throws FilenameException {
-        return getSafeFile(player, dir, filename, defaultExt, extensions, true);
+        return getSafeFile(player, dir, filename, defaultExt, extensions);
     }
     
     /**
@@ -636,7 +640,7 @@ public class WorldEdit {
     public File getSafeOpenFile(LocalPlayer player, File dir, String filename,
             String defaultExt, String[] extensions)
             throws FilenameException {
-        return getSafeFile(player, dir, filename, defaultExt, extensions, false);
+        return getSafeFile(player, dir, filename, defaultExt, extensions);
     }
     
     /**
@@ -647,43 +651,28 @@ public class WorldEdit {
      * @param filename
      * @param defaultExt
      * @param extensions
-     * @param isSave
      * @return
      * @throws FilenameException
      */
     private File getSafeFile(LocalPlayer player, File dir, String filename,
-            String defaultExt, String[] extensions, boolean isSave)
+            String defaultExt, String[] extensions)
             throws FilenameException {
-        File f;
-        
-        if (filename.equals("#")) {
-            if (isSave) {
-                f = player.openFileSaveDialog(extensions);
-            } else {
-                f = player.openFileOpenDialog(extensions);
-            }
-            
-            if (f == null) {
-                throw new FileSelectionAbortedException("No file selected");
-            }
-        } else {
-            if (defaultExt != null && filename.lastIndexOf('.') == -1) {
-                filename += "." + defaultExt;
-            }
-            
-            if (!filename.matches("^[A-Za-z0-9_\\- \\./\\\\'\\$@~!%\\^\\*\\(\\)\\[\\]\\+\\{\\},\\?]+\\.[A-Za-z0-9]+$")) {
-                throw new InvalidFilenameException(filename,
-                        "Invalid characters or extension missing");
-            }
-            
-            f = new File(dir, filename);
+        if (defaultExt != null && filename.lastIndexOf('.') == -1) {
+            filename += "." + defaultExt;
         }
+
+        if (!filename.matches("^[A-Za-z0-9_\\- \\./\\\\'\\$@~!%\\^\\*\\(\\)\\[\\]\\+\\{\\},\\?]+\\.[A-Za-z0-9]+$")) {
+            throw new InvalidFilenameException(filename,
+                    "Invalid characters or extension missing");
+        }
+
+        File f = new File(dir, filename);
 
         try {
             String filePath = f.getCanonicalPath();
             String dirPath = dir.getCanonicalPath();
 
-            if (!filePath.substring(0, dirPath.length()).equals(dirPath)) {
+            if (!filePath.startsWith(dirPath + File.separator)) {
                 throw new FilenameResolutionException(filename,
                         "Path is outside allowable root");
             }
@@ -707,6 +696,20 @@ public class WorldEdit {
         }
     }
     
+    /**
+     * Checks that smoothing is not repeated enough to stall the server.
+     *
+     * @param iterations
+     * @return false, after telling the player, if there are too many
+     */
+    public boolean checkSmoothIterations(LocalPlayer player, int iterations) {
+        if (iterations > MAX_SMOOTH_ITERATIONS) {
+            player.printError("Maximum smoothing iterations: " + MAX_SMOOTH_ITERATIONS);
+            return false;
+        }
+        return true;
+    }
+
     /**
      * Get a file relative to the defined working directory. If the specified
      * path is absolute, then the working directory is not used.
@@ -964,6 +967,13 @@ public class WorldEdit {
     public Map<String, String> getCommands() {
         return commands.getCommands();
     }
+
+    /**
+     * Get the in-game help.
+     */
+    public CommandHelp getHelp() {
+        return help;
+    }
     
     /**
      *
@@ -1183,7 +1193,8 @@ public class WorldEdit {
             
             // Try to detect the command
             if (commands.hasCommand(searchCmd)) {
-            } else if (config.noDoubleSlash && commands.hasCommand("/" + searchCmd)) {
+            } else if (config.noDoubleSlash && !searchCmd.equals("help")
+                    && commands.hasCommand("/" + searchCmd)) {
                 split[0] = "/" + split[0];
             } else if (split[0].length() >= 2 && split[0].charAt(0) == '/'
                     && commands.hasCommand(searchCmd.substring(1))) {
@@ -1192,7 +1203,8 @@ public class WorldEdit {
             
             // No command found!
             if (!commands.hasCommand(split[0])) {
-                return false;
+                // A mistyped //command is ours; leave other /commands alone
+                return split[0].startsWith("/") && help.suggest(player, split[0]);
             }
         
             LocalSession session = getSession(player);
@@ -1207,11 +1219,14 @@ public class WorldEdit {
                 commands.execute(split, player, this, session, player, editSession);
             } catch (CommandPermissionsException e) {
                 player.printError("You don't have permission to do this.");
+            } catch (CommandHelpException e) {
+                help.show(player, split);
             } catch (MissingNestedCommandException e) {
                 player.printError(e.getUsage());
+                help.hint(player, split);
             } catch (CommandUsageException e) {
                 player.printError(e.getMessage());
-                player.printError(e.getUsage());
+                help.show(player, split);
             } catch (WrappedCommandException e) {
                 throw e.getCause();
             } catch (UnhandledCommandException e) {
@@ -1237,10 +1252,12 @@ public class WorldEdit {
             }
         } catch (NumberFormatException e) {
             player.printError("Number expected; string given.");
+            help.hint(player, split);
         } catch (IncompleteRegionException e) {
             player.printError("Make a region selection first.");
         } catch (UnknownItemException e) {
             player.printError("Block name '" + e.getID() + "' was not recognized.");
+            help.hint(player, split);
         } catch (InvalidItemException e) {
             player.printError(e.getMessage());
         } catch (DisallowedItemException e) {
@@ -1252,6 +1269,7 @@ public class WorldEdit {
             player.printError("Maximum radius: " + config.maxRadius);
         } catch (UnknownDirectionException e) {
             player.printError("Unknown direction: " + e.getDirection());
+            help.hint(player, split);
         } catch (InsufficientArgumentsException e) {
             player.printError(e.getMessage());
         } catch (EmptyClipboardException e) {
@@ -1265,8 +1283,6 @@ public class WorldEdit {
         } catch (InvalidToolBindException e) {
             player.printError("Can't bind tool to "
                     + ItemType.toHeldName(e.getItemId()) + ": " + e.getMessage());
-        } catch (FileSelectionAbortedException e) {
-            player.printError("File selection aborted.");
         } catch (WorldEditException e) {
             player.printError(e.getMessage());
         } catch (Throwable excp) {
@@ -1300,21 +1316,12 @@ public class WorldEdit {
         String script;
         
         try {
-            InputStream file;
-            
             if (!f.exists()) {
-                file = WorldEdit.class.getResourceAsStream(
-                        "craftscripts/" + filename);
-                
-                if (file == null) {
-                    player.printError("Script does not exist: " + filename);
-                    return;
-                }
-            } else {
-                file = new FileInputStream(f);
+                player.printError("Script does not exist: " + filename);
+                return;
             }
-            
-            DataInputStream in = new DataInputStream(file);
+
+            DataInputStream in = new DataInputStream(new FileInputStream(f));
             byte[] data = new byte[in.available()];
             in.readFully(data);
             in.close();
