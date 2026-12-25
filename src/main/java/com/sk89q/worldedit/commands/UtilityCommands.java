@@ -41,6 +41,7 @@ public class UtilityCommands {
     @Command(
         aliases = {"/fill"},
         usage = " <block> <radius> [depth] ",
+        help = "Fills a hole from your level downward, within <radius>, to [depth] (default 1). <block> is a name or ID, such as stone or 35:14, or a mix like 50%stone,50%dirt. ",
         desc = "Fill a hole",
         min = 2,
         max = 3
@@ -71,6 +72,7 @@ public class UtilityCommands {
     @Command(
         aliases = {"/fillr"},
         usage = " <block> <radius> [depth] ",
+        help = "Like //fill, but also follows the hole sideways as it goes down. <block> is a name or ID, such as stone or 35:14, or a mix like 50%stone,50%dirt. ",
         desc = "Fill a hole recursively",
         min = 2,
         max = 3
@@ -101,6 +103,7 @@ public class UtilityCommands {
     @Command(
         aliases = {"/drain"},
         usage = "<radius>",
+        help = "Removes connected water and lava near you within <radius>.",
         desc = "Drain a pool",
         min = 1,
         max = 1
@@ -121,6 +124,7 @@ public class UtilityCommands {
     @Command(
         aliases = { "/fixlava", "fixlava" },
         usage = "<radius>",
+        help = "Turns flowing lava near you into still lava, within <radius>.",
         desc = "Fix lava to be stationary",
         min = 1,
         max = 1
@@ -141,6 +145,7 @@ public class UtilityCommands {
     @Command(
         aliases = { "/fixwater", "fixwater" },
         usage = "<radius>",
+        help = "Turns flowing water near you into still water, within <radius>.",
         desc = "Fix water to be stationary",
         min = 1,
         max = 1
@@ -161,6 +166,7 @@ public class UtilityCommands {
     @Command(
         aliases = { "/removeabove", "removeabove" },
         usage = "[size] [height] ",
+        help = "Removes blocks above you. Size defaults to 1; height to the world top.",
         desc = "Remove blocks above your head. ",
         min = 0,
         max = 2
@@ -183,6 +189,7 @@ public class UtilityCommands {
     @Command(
         aliases = { "/removebelow", "removebelow" },
         usage = "[size] [height] ",
+        help = "Removes blocks below you. Size defaults to 1; height to bedrock.",
         desc = "Remove blocks below your head. ",
         min = 0,
         max = 2
@@ -205,6 +212,7 @@ public class UtilityCommands {
     @Command(
         aliases = { "/removenear", "removenear" },
         usage = "<block> [size] ",
+        help = "Removes a block type near you. Size defaults to 50.",
         desc = "Remove blocks near you.",
         min = 1,
         max = 2
@@ -227,6 +235,7 @@ public class UtilityCommands {
     @Command(
         aliases = { "/replacenear", "replacenear" },
         usage = "<size> <from-id> <to-id> ",
+        help = "Swaps blocks within <size> of you: /replacenear 10 dirt stone.",
         desc = "Replace nearby blocks",
         min = 3,
         max = 3
@@ -238,6 +247,7 @@ public class UtilityCommands {
             throws WorldEditException {
         
         int size = Math.max(1, args.getInteger(0));
+        we.checkMaxRadius(size);
         int affected;
         Set<BaseBlock> from;
         Pattern to;
@@ -265,6 +275,7 @@ public class UtilityCommands {
     @Command(
         aliases = { "/snow", "snow" },
         usage = "[radius]",
+        help = "Covers the area around you with snow and freezes water. Radius defaults to 10.",
         desc = "Simulates snow",
         min = 0,
         max = 1
@@ -277,6 +288,8 @@ public class UtilityCommands {
 
         double size = args.argsLength() > 0 ? Math.max(1, args.getDouble(0)) : 10;
 
+        we.checkMaxRadius(size);
+
         int affected = editSession.simulateSnow(session.getPlacementPosition(player), size);
         player.print(affected + " surfaces covered. Let it snow~");
     }
@@ -284,6 +297,7 @@ public class UtilityCommands {
     @Command(
         aliases = { "/thaw", "thaw" },
         usage = "[radius]",
+        help = "Melts snow and ice around you. Radius defaults to 10.",
         desc = "Thaws the area",
         min = 0,
         max = 1
@@ -296,6 +310,8 @@ public class UtilityCommands {
 
         double size = args.argsLength() > 0 ? Math.max(1, args.getDouble(0)) : 10;
 
+        we.checkMaxRadius(size);
+
         int affected = editSession.thaw(session.getPlacementPosition(player), size);
         player.print(affected + " surfaces thawed.");
     }
@@ -303,6 +319,7 @@ public class UtilityCommands {
     @Command(
         aliases = { "/green", "green" },
         usage = "[radius]",
+        help = "Turns exposed dirt around you into grass. Radius defaults to 10.",
         desc = "Greens the area",
         min = 0,
         max = 1
@@ -315,6 +332,8 @@ public class UtilityCommands {
 
         double size = args.argsLength() > 0 ? Math.max(1, args.getDouble(0)) : 10;
 
+        we.checkMaxRadius(size);
+
         int affected = editSession.green(session.getPlacementPosition(player), size);
         player.print(affected + " surfaces greened.");
     }
@@ -322,6 +341,7 @@ public class UtilityCommands {
     @Command(
             aliases = { "/ex", "/ext", "/extinguish", "ex", "ext", "extinguish" },
             usage = "[radius]",
+            help = "Puts out fire around you. Radius defaults to 40.",
             desc = "Extinguish nearby fire",
             min = 0,
             max = 1
@@ -348,6 +368,7 @@ public class UtilityCommands {
         aliases = {"butcher"},
         usage = "[radius]",
         flags = "p",
+        help = "Kills mobs, all of them or only those within [radius]. Tamed wolves are spared unless you add -p.",
         desc = "Kill all or nearby mobs",
         min = 0,
         max = 1
@@ -369,6 +390,7 @@ public class UtilityCommands {
     @Command(
         aliases = {"remove", "rem", "rement"},
         usage = "<type> <radius>",
+        help = "Removes entities within <radius> (-1 for all): arrows, items, paintings, boats, minecarts or tnt.",
         desc = "Remove all entities of a type",
         min = 2,
         max = 2
