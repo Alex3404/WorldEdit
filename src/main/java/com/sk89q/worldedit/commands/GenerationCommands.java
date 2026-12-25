@@ -37,6 +37,7 @@ public class GenerationCommands {
     @Command(
         aliases = {"/hcyl"},
         usage = "<block> <radius> [height] ",
+        help = "Builds a hollow cylinder centred on you. Height defaults to 1. <block> is a name or ID, such as stone or 35:14, or a mix like 50%stone,50%dirt. ",
         desc = "Generate a hollow cylinder",
         min = 2,
         max = 3
@@ -49,6 +50,7 @@ public class GenerationCommands {
 
         Pattern block = we.getBlockPattern(player, args.getString(0));
         double radius = Math.max(1, args.getDouble(1));
+        we.checkMaxRadius(radius);
         int height = args.argsLength() > 2 ? args.getInteger(2) : 1;
 
         Vector pos = session.getPlacementPosition(player);
@@ -59,6 +61,7 @@ public class GenerationCommands {
     @Command(
         aliases = {"/cyl"},
         usage = "<block> <radius> [height] ",
+        help = "Builds a solid cylinder centred on you. Height defaults to 1. <block> is a name or ID, such as stone or 35:14, or a mix like 50%stone,50%dirt. ",
         desc = "Generate a cylinder",
         min = 2,
         max = 3
@@ -71,6 +74,7 @@ public class GenerationCommands {
 
         Pattern block = we.getBlockPattern(player, args.getString(0));
         double radius = Math.max(1, args.getDouble(1));
+        we.checkMaxRadius(radius);
         int height = args.argsLength() > 2 ? args.getInteger(2) : 1;
 
         Vector pos = session.getPlacementPosition(player);
@@ -81,6 +85,7 @@ public class GenerationCommands {
     @Command(
         aliases = {"/hsphere"},
         usage = "<block> <radius>[,<radius>,<radius>] [raised?] ",
+        help = "Builds a hollow sphere around you. Give one radius, or three as x,y,z. Add yes as raised? to sit it on your feet. -q uses the simpler one-radius method.",
         desc = "Generate a hollow sphere.",
         flags = "q",
         min = 2,
@@ -99,6 +104,7 @@ public class GenerationCommands {
                 throw new InsufficientArgumentsException("Cannot specify q flag and multiple radiuses."); 
             }
             double radius = Double.parseDouble(radiuses[0]);
+            we.checkMaxRadius(radius);
             boolean raised = args.argsLength() > 2
                     ? (args.getString(2).equalsIgnoreCase("true")
                             || args.getString(2).equalsIgnoreCase("yes"))
@@ -132,7 +138,8 @@ public class GenerationCommands {
         default:
             player.printError("You must either specify 1 or 3 radius values.");
             return;
-        }
+        }
+        we.checkMaxRadius(Math.max(radiusX, Math.max(radiusY, radiusZ)));
         final boolean raised;
         if (args.argsLength() > 2) {
             raised = args.getString(2).equalsIgnoreCase("true") || args.getString(2).equalsIgnoreCase("yes");
@@ -153,6 +160,7 @@ public class GenerationCommands {
     @Command(
         aliases = {"/sphere"},
         usage = "<block> <radius>[,<radius>,<radius>] [raised?] ",
+        help = "Builds a solid sphere around you. Give one radius, or three as x,y,z. Add yes as raised? to sit it on your feet. -q uses the simpler one-radius method.",
         desc = "Generate a filled sphere.",
         flags = "q",
         min = 2,
@@ -171,6 +179,7 @@ public class GenerationCommands {
                 throw new InsufficientArgumentsException("Cannot specify q flag and multiple radiuses."); 
             }
             double radius = Double.parseDouble(radiuses[0]);
+            we.checkMaxRadius(radius);
             boolean raised = args.argsLength() > 2
                     ? (args.getString(2).equalsIgnoreCase("true")
                             || args.getString(2).equalsIgnoreCase("yes"))
@@ -204,7 +213,8 @@ public class GenerationCommands {
         default:
             player.printError("You must either specify 1 or 3 radius values.");
             return;
-        }
+        }
+        we.checkMaxRadius(Math.max(radiusX, Math.max(radiusY, radiusZ)));
         final boolean raised;
         if (args.argsLength() > 2) {
             raised = args.getString(2).equalsIgnoreCase("true") || args.getString(2).equalsIgnoreCase("yes");
@@ -225,6 +235,7 @@ public class GenerationCommands {
     @Command(
         aliases = {"forestgen"},
         usage = "[size] [type] [density]",
+        help = "Plants trees around you. Size defaults to 10, type to tree, density to 5 (percent).",
         desc = "Generate a forest",
         min = 0,
         max = 3
@@ -236,6 +247,7 @@ public class GenerationCommands {
             throws WorldEditException {
         
         int size = args.argsLength() > 0 ? Math.max(1, args.getInteger(0)) : 10;
+        we.checkMaxRadius(size);
         TreeGenerator.TreeType type = args.argsLength() > 1 ?
                 type = TreeGenerator.lookup(args.getString(1))
                 : TreeGenerator.TreeType.TREE;
@@ -254,6 +266,7 @@ public class GenerationCommands {
     @Command(
         aliases = {"pumpkins"},
         usage = "[size]",
+        help = "Grows pumpkin patches around you. Size defaults to 10.",
         desc = "Generate pumpkin patches",
         min = 0,
         max = 1
@@ -265,6 +278,7 @@ public class GenerationCommands {
             throws WorldEditException {
 
         int size = args.argsLength() > 0 ? Math.max(1, args.getInteger(0)) : 10;
+        we.checkMaxRadius(size);
 
         int affected = editSession.makePumpkinPatches(player.getPosition(), size);
         player.print(affected + " pumpkin patches created.");
@@ -273,6 +287,7 @@ public class GenerationCommands {
     @Command(
         aliases = {"/pyramid"},
         usage = "<block> <range>",
+        help = "Builds a solid pyramid where you stand. <range> is its size. <block> is a name or ID, such as stone or 35:14, or a mix like 50%stone,50%dirt. ",
         desc = "Generate a filled pyramid",
         min = 2,
         max = 2
@@ -285,6 +300,7 @@ public class GenerationCommands {
 
         Pattern block = we.getBlockPattern(player, args.getString(0));
         int size = Math.max(1, args.getInteger(1));
+        we.checkMaxRadius(size);
         Vector pos = session.getPlacementPosition(player);
         
         int affected = editSession.makePyramid(pos, block, size, true);
@@ -296,6 +312,7 @@ public class GenerationCommands {
     @Command(
         aliases = {"/hpyramid"},
         usage = "<block> <range>",
+        help = "Builds a hollow pyramid where you stand. <range> is its size. <block> is a name or ID, such as stone or 35:14, or a mix like 50%stone,50%dirt. ",
         desc = "Generate a hollow pyramid",
         min = 2,
         max = 2
@@ -308,6 +325,7 @@ public class GenerationCommands {
 
         Pattern block = we.getBlockPattern(player, args.getString(0));
         int size = Math.max(1, args.getInteger(1));
+        we.checkMaxRadius(size);
         Vector pos = session.getPlacementPosition(player);
         
         int affected = editSession.makePyramid(pos, block, size, false);
