@@ -53,6 +53,7 @@ public class BrushCommands {
         aliases = {"sphere", "s"},
         usage = "<block> [radius]",
         flags = "h",
+        help = "Binds a sphere brush to the item you hold: right-click to stamp a ball of blocks where you look. Radius defaults to 2. -h makes it hollow.",
         desc = "Choose the sphere brush",
         min = 1,
         max = 2
@@ -90,6 +91,7 @@ public class BrushCommands {
         aliases = {"cylinder", "cyl", "c"},
         usage = "<block> [radius] [height]",
         flags = "h",
+        help = "Binds a cylinder brush to the item you hold. Radius defaults to 2, height to 1. -h makes it hollow.",
         desc = "Choose the cylinder brush",
         min = 1,
         max = 3
@@ -134,6 +136,7 @@ public class BrushCommands {
         aliases = {"clipboard", "copy"},
         usage = "",
         flags = "a",
+        help = "Binds your clipboard to the item you hold, so right-clicking pastes a copy where you look. //copy first. -a skips air.",
         desc = "Choose the clipboard brush",
         min = 0,
         max = 0
@@ -172,6 +175,7 @@ public class BrushCommands {
         aliases = {"smooth"},
         usage = "[size] [iterations]",
         flags = "n",
+        help = "Binds a brush that evens out bumpy terrain. Size defaults to 2, iterations to 4. -n only counts natural blocks.",
         desc = "Choose the terrain softener brush",
         min = 0,
         max = 2
@@ -191,6 +195,9 @@ public class BrushCommands {
         }
 
         int iterations = args.argsLength() > 1 ? args.getInteger(1) : 4;
+        if (!we.checkSmoothIterations(player, iterations)) {
+            return;
+        }
 
         BrushTool tool = session.getBrushTool(player.getItemInHand());
         tool.setSize(radius);
@@ -203,6 +210,7 @@ public class BrushCommands {
     @Command(
         aliases = {"ex", "extinguish"},
         usage = "[radius]",
+        help = "Binds a brush that puts out fire where you click. Radius defaults to 5.",
         desc = "Shortcut fire extinguisher brush",
         min = 0,
         max = 1
@@ -214,7 +222,7 @@ public class BrushCommands {
         
         LocalConfiguration config = we.getConfiguration();
 
-        double radius = args.argsLength() > 1 ? args.getDouble(1) : 5;
+        double radius = args.argsLength() > 0 ? args.getDouble(0) : 5;
         if (radius > config.maxBrushRadius) {
             player.printError("Maximum allowed brush radius: "
                     + config.maxBrushRadius);
