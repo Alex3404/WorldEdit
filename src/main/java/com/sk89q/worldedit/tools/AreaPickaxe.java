@@ -57,6 +57,10 @@ public class AreaPickaxe implements BlockTool {
         }
 
         EditSession editSession = session.createEditSession(player);
+        if (config.superPickaxeManyDrop) {
+            // The blocks drop as items, so they must not go in the inventory too
+            editSession.setBlockBag(null);
+        }
         
         try {
             for (int x = ox - range; x <= ox + range; ++x) {
