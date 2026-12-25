@@ -34,6 +34,7 @@ public class ToolCommands {
     @Command(
         aliases = {"none"},
         usage = "",
+        help = "Unbinds any tool from the item you hold.",
         desc = "Turn off all superpickaxe alternate modes",
         min = 0,
         max = 0
@@ -49,6 +50,7 @@ public class ToolCommands {
     @Command(
         aliases = {"info"},
         usage = "",
+        help = "Binds a tool that shows the ID and data of the block you click.",
         desc = "Block information tool",
         min = 0,
         max = 0
@@ -66,6 +68,7 @@ public class ToolCommands {
     @Command(
         aliases = {"tree"},
         usage = "[type]",
+        help = "Binds a tool that grows a tree where you click. Type defaults to tree.",
         desc = "Tree generator tool",
         min = 0,
         max = 1
@@ -92,6 +95,7 @@ public class ToolCommands {
     @Command(
         aliases = {"repl"},
         usage = "<block>",
+        help = "Binds a tool that turns the clicked block into <block>.",
         desc = "Block replacer tool",
         min = 1,
         max = 1
@@ -110,6 +114,7 @@ public class ToolCommands {
     @Command(
         aliases = {"cycler"},
         usage = "",
+        help = "Binds a tool that steps through a block's data values, such as which way it faces.",
         desc = "Block data cycler tool",
         min = 0,
         max = 0
@@ -127,6 +132,7 @@ public class ToolCommands {
     @Command(
         aliases = {"floodfill", "flood"},
         usage = "<pattern> <range>",
+        help = "Binds a tool that fills all connected blocks of one type with <pattern>, within <range>.",
         desc = "Flood fill tool",
         min = 2,
         max = 2
@@ -152,6 +158,7 @@ public class ToolCommands {
 
     @Command(
         aliases = {"brush", "br"},
+        help = "Binds a brush to the item you hold. Kinds: sphere, cylinder, clipboard, smooth, ex.",
         desc = "Brush tool"
     )
     @NestedCommand({BrushCommands.class})
@@ -163,6 +170,7 @@ public class ToolCommands {
     @Command(
             aliases = {"deltree"},
             usage = "",
+            help = "Binds a tool that removes floating treetops.",
             desc = "Floating tree remover tool",
             min = 0,
             max = 0
@@ -180,6 +188,7 @@ public class ToolCommands {
     @Command(
             aliases = {"farwand"},
             usage = "",
+            help = "Binds a wand that selects points from far away.",
             desc = "Wand at a distance tool",
             min = 0,
             max = 0
