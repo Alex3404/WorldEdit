@@ -93,8 +93,7 @@ public class BlockVector extends Vector {
      */
     @Override
     public int hashCode() {
-        return (Integer.valueOf((int)x).hashCode() >> 13) ^
-               (Integer.valueOf((int)y).hashCode() >> 7) ^
-                Integer.valueOf((int)z).hashCode();
+        // Large edits keep millions of these in hash maps: no two within 4096x256x4096 may collide
+        return ((int)x << 20) | (((int)z & 0xfff) << 8) | ((int)y & 0xff);
     }
 }
