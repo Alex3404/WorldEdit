@@ -58,6 +58,10 @@ public class RecursivePickaxe implements BlockTool {
         }
 
         EditSession editSession = session.createEditSession(player);
+        if (config.superPickaxeManyDrop) {
+            // The blocks drop as items, so they must not go in the inventory too
+            editSession.setBlockBag(null);
+        }
 
         try {
             recurse(server, editSession, world, clicked.toBlockVector(),
