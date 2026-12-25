@@ -33,6 +33,7 @@ public class HistoryCommands {
     @Command(
         aliases = {"/undo", "undo"},
         usage = "[times] [player]",
+        help = "Reverts your last edits, one by default. Name a player to undo theirs, if you are allowed to.",
         desc = "Undoes the last action",
         min = 0,
         max = 2
@@ -69,6 +70,7 @@ public class HistoryCommands {
     @Command(
         aliases = {"/redo", "redo"},
         usage = "[times] [player]",
+        help = "Re-applies edits you undid, one by default. Name a player to redo theirs, if you are allowed to.",
         desc = "Redoes the last action (from history)",
         min = 0,
         max = 2
@@ -98,6 +100,7 @@ public class HistoryCommands {
                 we.flushBlockBag(player, redone);
             } else {
                 player.printError("Nothing left to redo.");
+                break;
             }
         }
     }
@@ -105,6 +108,7 @@ public class HistoryCommands {
     @Command(
         aliases = { "/clearhistory", "clearhistory" },
         usage = "",
+        help = "Forgets your undo and redo history. This cannot be undone.",
         desc = "Clear your history",
         min = 0,
         max = 0
