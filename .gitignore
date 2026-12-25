@@ -1,0 +1,17 @@
+target/
+graphify-out/
+.mcp.json
+CLAUDE.md
+.claude/settings.json
+.claude/skills/graphify/.graphify_version
+.claude/skills/graphify/SKILL.md
+.claude/skills/graphify/references/add-watch.md
+.claude/skills/graphify/references/exports.md
+.claude/skills/graphify/references/extraction-spec.md
+.claude/skills/graphify/references/github-and-merge.md
+.claude/skills/graphify/references/hooks.md
+.claude/skills/graphify/references/query.md
+.claude/skills/graphify/references/transcribe.md
+.claude/skills/graphify/references/update.md
+.mvn/wrapper/maven-wrapper.properties
+.vscode/settings.json
