@@ -36,6 +36,7 @@ public class SuperPickaxeCommands {
     @Command(
         aliases = {"single"},
         usage = "",
+        help = "Super pickaxe breaks one block instantly.",
         desc = "Enable the single block super pickaxe mode",
         min = 0,
         max = 0
@@ -53,6 +54,7 @@ public class SuperPickaxeCommands {
     @Command(
         aliases = {"area"},
         usage = "<radius>",
+        help = "Super pickaxe breaks all matching blocks within <radius> of the one you hit.",
         desc = "Enable the area super pickaxe pickaxe mode",
         min = 1,
         max = 1
@@ -78,6 +80,7 @@ public class SuperPickaxeCommands {
     @Command(
         aliases = {"recur", "recursive"},
         usage = "<radius>",
+        help = "Super pickaxe breaks connected blocks of the same type, within <radius>.",
         desc = "Enable the recursive super pickaxe pickaxe mode",
         min = 1,
         max = 1
