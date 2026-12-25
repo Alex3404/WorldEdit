@@ -19,6 +19,14 @@
 
 package com.sk89q.worldedit.bukkit;
 
+import java.util.HashSet;
+import java.util.Set;
+import net.minecraft.server.Packet51MapChunk;
+import org.bukkit.Bukkit;
+import org.bukkit.Server;
+import org.bukkit.craftbukkit.CraftWorld;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.entity.Player;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Furnace;
@@ -51,6 +59,8 @@ import com.sk89q.worldedit.EntityType;
 import com.sk89q.worldedit.regions.Region;
 
 public class BukkitWorld extends LocalWorld {
+    private static final Set<String> pendingResends = new HashSet<String>();
+
     private World world;
     
     /**
@@ -112,7 +122,7 @@ public class BukkitWorld extends LocalWorld {
      */
     @Override
     public boolean setTypeIdAndData(Vector pt, int type, int data){
-        return world.getBlockAt(pt.getBlockX(), pt.getBlockY(), pt.getBlockZ()).setTypeIdAndData(type, (byte) data, true);
+        return place(pt, type, data, true);
     }
     
     /**
@@ -124,9 +134,72 @@ public class BukkitWorld extends LocalWorld {
      */
     @Override
     public boolean setTypeIdAndDataFast(Vector pt, int type, int data){
-        return world.getBlockAt(pt.getBlockX(), pt.getBlockY(), pt.getBlockZ()).setTypeIdAndData(type, (byte) data, false);
+        return place(pt, type, data, false);
     }
     
+    /**
+     * Places a block so that the server's placement hooks cannot change it.
+     */
+    private boolean place(Vector pt, int type, int data, boolean physics) {
+        int x = pt.getBlockX(), y = pt.getBlockY(), z = pt.getBlockZ();
+        Block block = world.getBlockAt(x, y, z);
+
+        // A slab merges into an equal slab below it, so place it unequal first
+        boolean wouldMerge = type == BlockID.STEP
+                && world.getBlockTypeIdAt(x, y - 1, z) == BlockID.STEP
+                && world.getBlockAt(x, y - 1, z).getData() == data;
+        // An unpowered piston placed extended retracts at once, so place it
+        // retracted and set the bit afterwards, updating no neighbours
+        boolean extended = (data & 0x8) != 0
+                && (type == BlockID.PISTON_BASE || type == BlockID.PISTON_STICKY_BASE);
+        if (extended || type == BlockID.PISTON_EXTENSION) {
+            physics = false;
+        }
+        boolean changed = block.setTypeIdAndData(type,
+                (byte) (extended ? data & 0x7 : wouldMerge ? data ^ 1 : data), physics);
+
+        // Also undoes furnaces, torches etc. picking their own direction
+        if (block.getTypeId() == type && block.getData() != data) {
+            block.setData((byte) data, physics);
+        }
+
+        if (wouldMerge) {
+            resendChunk(x >> 4, z >> 4);
+        }
+        return changed;
+    }
+
+    /**
+     * The client runs the slab merge itself on every block update, so it shows
+     * a slab put on an equal one as a double slab. A whole chunk packet does not, so send
+     * one after the server's block updates have gone out.
+     */
+    protected void resendChunk(final int chunkX, final int chunkZ) {
+        final Server server = Bukkit.getServer();
+        final String key = world == null || server == null ? null
+                : world.getName() + " " + chunkX + " " + chunkZ;
+        if (key == null || !pendingResends.add(key)) {
+            return;
+        }
+        // 3 ticks: the scheduler runs before block updates are flushed
+        server.getScheduler().scheduleSyncDelayedTask(
+                server.getPluginManager().getPlugin("WorldEdit"), new Runnable() {
+            public void run() {
+                pendingResends.remove(key);
+                for (Player player : world.getPlayers()) {
+                    Location at = player.getLocation();
+                    if (Math.abs((at.getBlockX() >> 4) - chunkX) > server.getViewDistance()
+                            || Math.abs((at.getBlockZ() >> 4) - chunkZ) > server.getViewDistance()) {
+                        continue;
+                    }
+                    ((CraftPlayer) player).getHandle().netServerHandler.sendPacket(
+                            new Packet51MapChunk(chunkX * 16, 0, chunkZ * 16, 16, 128, 16,
+                                    ((CraftWorld) world).getHandle()));
+                }
+            }
+        }, 3);
+    }
+
     /**
      * Get block type.
      * 
@@ -192,6 +265,11 @@ public class BukkitWorld extends LocalWorld {
     @Override
     public boolean regenerate(Region region, EditSession editSession) {
         BaseBlock[] history = new BaseBlock[16 * 16 * 128];
+        // Puts back what is outside the region, so it must not obey the
+        // player's mask or take blocks from their inventory
+        EditSession restore = new EditSession(this, -1);
+        restore.enableQueue();
+        restore.setFastMode(editSession.hasFastMode());
         
         for (Vector2D chunk : region.getChunks()) {
             Vector min = new Vector(chunk.getBlockX() * 16, 0, chunk.getBlockZ() * 16);
@@ -222,7 +300,7 @@ public class BukkitWorld extends LocalWorld {
                         
                         // We have to restore the block if it was outside
                         if (!region.contains(pt)) {
-                            editSession.smartSetBlock(pt, history[index]);
+                            restore.smartSetBlock(pt, history[index]);
                         } else { // Otherwise fool with history
                             editSession.rememberChange(pt, history[index],
                                     editSession.rawGetBlock(pt));
@@ -231,6 +309,7 @@ public class BukkitWorld extends LocalWorld {
                 }
             }
         }
+        restore.flushQueue();
         
         return true;
     }
@@ -441,7 +520,7 @@ public class BukkitWorld extends LocalWorld {
     @Override
     public void dropItem(Vector pt, BaseItemStack item) {
         ItemStack bukkitItem = new ItemStack(item.getType(), item.getAmount(),
-                (byte)item.getDamage());
+                item.getDamage());
         world.dropItemNaturally(toLocation(pt), bukkitItem);
         
     }
@@ -653,7 +732,7 @@ public class BukkitWorld extends LocalWorld {
             if (contents[i] != null) {
                 inven.setItem(i, new ItemStack(contents[i].getType(),
                         contents[i].getAmount(), 
-                        (byte)contents[i].getDamage()));
+                        contents[i].getDamage()));
             } else {
                 inven.setItem(i, null);
             }
