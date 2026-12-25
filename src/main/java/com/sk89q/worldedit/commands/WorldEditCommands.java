@@ -38,6 +38,7 @@ public class WorldEditCommands {
     @Command(
         aliases = {"version", "ver"},
         usage = "",
+        help = "Shows the WorldEdit version.",
         desc = "Get WorldEdit version",
         min = 0,
         max = 0
@@ -53,6 +54,7 @@ public class WorldEditCommands {
     @Command(
         aliases = {"reload"},
         usage = "",
+        help = "Reloads the WorldEdit configuration.",
         desc = "Reload WorldEdit",
         min = 0,
         max = 0
@@ -69,6 +71,7 @@ public class WorldEditCommands {
     @Command(
         aliases = {"cui"},
         usage = "",
+        help = "Used by the WorldEditCUI client mod to connect. You do not need to type it.",
         desc = "Complete CUI handshake",
         min = 0,
         max = 0
@@ -83,6 +86,7 @@ public class WorldEditCommands {
     @Command(
         aliases = {"tz"},
         usage = "[timezone]",
+        help = "Sets your timezone for snapshot dates, such as America/Denver.",
         desc = "Set your timezone",
         min = 1,
         max = 1
