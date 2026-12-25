@@ -34,8 +34,24 @@ import com.sk89q.worldedit.masks.Mask;
  */
 public class GeneralCommands {
     @Command(
+        aliases = {"/help"},
+        usage = "[page | command]",
+        help = "Lists the commands you can use. //help <command> explains one, "
+                + "as does adding -h to it.",
+        desc = "Show WorldEdit help",
+        min = 0,
+        max = -1
+    )
+    public static void help(CommandContext args, WorldEdit we,
+            LocalSession session, LocalPlayer player, EditSession editSession)
+            throws WorldEditException {
+        we.getHelp().help(player, args.argsLength() == 0 ? new String[0] : args.getSlice(1));
+    }
+
+    @Command(
         aliases = {"/limit"},
         usage = "<limit>",
+        help = "Sets how many blocks one command may change for you. -1 removes the limit, if you are allowed to.",
         desc = "Modify block change limit",
         min = 1,
         max = 1
@@ -50,7 +66,7 @@ public class GeneralCommands {
         int limit = Math.max(-1, args.getInteger(0));
         if (!player.hasPermission("worldedit.limit.unrestricted")
                 && config.maxChangeLimit > -1) {
-            if (limit > config.maxChangeLimit) {
+            if (limit < 0 || limit > config.maxChangeLimit) {
                 player.printError("Your maximum allowable limit is "
                         + config.maxChangeLimit + ".");
                 return;
@@ -64,6 +80,7 @@ public class GeneralCommands {
     @Command(
         aliases = {"/fast"},
         usage = "",
+        help = "Turns fast mode on or off. Fast mode edits quicker but skips block updates; rejoin to see changes.",
         desc = "Toggle fast mode",
         min = 0,
         max = 0
@@ -85,6 +102,7 @@ public class GeneralCommands {
     @Command(
         aliases = {"/gmask", "gmask"},
         usage = "[mask]",
+        help = "Restricts all your edits to blocks matching the mask, such as //gmask dirt. Give no mask to turn it off.",
         desc = "Set the global mask",
         min = 0,
         max = -1
@@ -106,7 +124,8 @@ public class GeneralCommands {
     @Command(
         aliases = { "/toggleplace", "toggleplace" },
         usage = "",
-        desc = "",
+        help = "Switches where //paste and generation commands start: the block you stand in, or selection point 1.",
+        desc = "Switch the placement point",
         min = 0,
         max = 0
     )
@@ -125,6 +144,7 @@ public class GeneralCommands {
         aliases = { "/searchitem", "/l", "/search", "searchitem", "search" },
         usage = "<query>",
         flags = "bi",
+        help = "Finds block and item IDs by name or number. -b lists blocks only, -i items only.",
         desc = "Search for an item",
         min = 1,
         max = 1
@@ -200,6 +220,7 @@ public class GeneralCommands {
 
     @Command(
         aliases = {"we", "worldedit"},
+        help = "WorldEdit's own commands: version, reload, cui and tz.",
         desc = "WorldEdit commands"
     )
     @NestedCommand({WorldEditCommands.class})
