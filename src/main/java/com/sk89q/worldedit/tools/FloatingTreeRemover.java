@@ -19,6 +19,8 @@
 
 package com.sk89q.worldedit.tools;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
@@ -33,6 +35,10 @@ import com.sk89q.worldedit.blocks.BlockID;
  * @author Moo0
  */
 public class FloatingTreeRemover implements BlockTool {
+    private static final Vector[] SIDES = {
+        new Vector(1, 0, 0), new Vector(-1, 0, 0), new Vector(0, 1, 0),
+        new Vector(0, -1, 0), new Vector(0, 0, 1), new Vector(0, 0, -1) };
+
     private static final BaseBlock air = new BaseBlock(0);
     private int range;
     
@@ -60,8 +66,7 @@ public class FloatingTreeRemover implements BlockTool {
         
         HashSet<BlockVector> blockSet = new HashSet<BlockVector>();
         try {
-            if (!recurse(server, editSession, world, clicked.toBlockVector(),
-                    clicked, range, blockSet, 0)) {
+            if (!findFloatingTree(editSession, clicked.toBlockVector(), blockSet)) {
                 player.printError("That's not a floating tree.");
                 return true;
             }
@@ -82,56 +87,37 @@ public class FloatingTreeRemover implements BlockTool {
     }
 
     /**
-     * Helper method.
-     * 
-     * @param server
-     * @param superPickaxeManyDrop
-     * @param world
-     * @param pos
-     * @param origin
-     * @param size
-     * @param initialType
-     * @param visited
+     * Collects the leaves and logs joined to the start, within range.
+     *
+     * @return false if one of the logs stands on or against another block
      */
-    private boolean recurse(ServerInterface server, EditSession editSession,
-            LocalWorld world, BlockVector pos,
-            Vector origin, int size,
-            Set<BlockVector> visited, int lastBlock)
-            throws MaxChangedBlocksException {
-        
-        if (origin.distance(pos) > size || visited.contains(pos)) {
-            return true;
-        }
+    private boolean findFloatingTree(EditSession editSession, BlockVector start,
+            Set<BlockVector> tree) {
+        // A queue, because recursing once per block overflows the stack
+        Deque<BlockVector> queue = new ArrayDeque<BlockVector>();
+        tree.add(start);
+        queue.add(start);
 
-        visited.add(pos);
+        while (!queue.isEmpty()) {
+            BlockVector pos = queue.remove();
+            boolean isLog = editSession.getBlock(pos).getType() == BlockID.LOG;
 
-        int block = editSession.getBlock(pos).getType();
-        if (block == BlockID.AIR || block == BlockID.SNOW){
-            return true;
-        }
-        if (block != BlockID.LEAVES && block != BlockID.LOG) {
-            if (lastBlock == BlockID.LEAVES) {
-                return true;
-            }
-            else {
-                return false;
-            }
-            
-        }
+            for (Vector side : SIDES) {
+                BlockVector next = pos.add(side).toBlockVector();
+                if (start.distance(next) > range || tree.contains(next)) {
+                    continue;
+                }
 
-        for (int i = -1; i <= 1; ++i) {
-            for (int j = -1; j <= 1; ++j) {
-                for (int k = -1; k <= 1; ++k) {
-                    if (Math.abs(i) + Math.abs(j) + Math.abs(k) == 1) {
-                        if (!recurse(server, editSession, world, pos.add(i, j, k).toBlockVector(),
-                                origin, size, visited, block)) {
-                            return false;
-                        }
-                    }
+                int block = editSession.getBlock(next).getType();
+                if (block == BlockID.LEAVES || block == BlockID.LOG) {
+                    tree.add(next);
+                    queue.add(next);
+                } else if (block != BlockID.AIR && block != BlockID.SNOW && isLog) {
+                    return false;
                 }
             }
         }
+
         return true;
     }
-
 }
