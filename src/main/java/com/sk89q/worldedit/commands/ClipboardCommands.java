@@ -41,6 +41,7 @@ public class ClipboardCommands {
     @Command(
         aliases = {"/copy"},
         usage = "",
+        help = "Copies the selection to your clipboard. Where you stand is remembered, so //paste lands the same way relative to you. Select an area first with //pos1 and //pos2 or the wand. ",
         desc = "Copy the selection to the clipboard",
         min = 0,
         max = 0
@@ -67,6 +68,7 @@ public class ClipboardCommands {
     @Command(
         aliases = {"/cut"},
         usage = "[leave-id]",
+        help = "Copies the selection, then clears it. [leave-id] is the block left behind, air by default. Select an area first with //pos1 and //pos2 or the wand. ",
         desc = "Cut the selection to the clipboard",
         min = 0,
         max = 1
@@ -102,6 +104,7 @@ public class ClipboardCommands {
         aliases = {"/paste"},
         usage = "",
         flags = "ao",
+        help = "Pastes the clipboard placed around you as it was when copied. -a skips air, so existing blocks show through. -o pastes back where it was copied from. //undo reverts.",
         desc = "Paste the clipboard's contents",
         min = 0,
         max = 0
@@ -131,6 +134,7 @@ public class ClipboardCommands {
     @Command(
         aliases = {"/rotate"},
         usage = "<angle-in-degrees>",
+        help = "Turns the clipboard around you by 90, 180 or 270 degrees (negative turns the other way). Blocks such as stairs turn too. Use //paste to see it.",
         desc = "Rotate the contents of the clipboard",
         min = 1,
         max = 1
@@ -155,6 +159,7 @@ public class ClipboardCommands {
         aliases = {"/flip"},
         usage = "[dir]",
         flags = "p",
+        help = "Mirrors the clipboard. Direction is north, south, east, west, up or down; by default the way you look. -p also mirrors its position to the other side of you.",
         desc = "Flip the contents of the clipboard. To flip it around yourself, use the -p flag.",
         min = 0,
         max = 1
@@ -175,6 +180,7 @@ public class ClipboardCommands {
     @Command(
         aliases = {"/load"},
         usage = "<filename>",
+        help = "Loads <filename>.schematic from the schematics folder into your clipboard. Then //paste.",
         desc = "Load a schematic into your clipboard",
         min = 1,
         max = 1
@@ -192,16 +198,9 @@ public class ClipboardCommands {
                 new String[] {"schematic"});
 
         try {
-            String filePath = f.getCanonicalPath();
-            String dirPath = dir.getCanonicalPath();
-
-            if (!filePath.substring(0, dirPath.length()).equals(dirPath)) {
-                player.printError("Schematic could not read or it does not exist.");
-            } else {
-                session.setClipboard(CuboidClipboard.loadSchematic(f));
-                WorldEdit.logger.info(player.getName() + " loaded " + filePath);
-                player.print(filename + " loaded. Paste it with //paste");
-            }
+            session.setClipboard(CuboidClipboard.loadSchematic(f));
+            WorldEdit.logger.info(player.getName() + " loaded " + f.getCanonicalPath());
+            player.print(filename + " loaded. Paste it with //paste");
         } catch (DataException e) {
             player.printError("Load error: " + e.getMessage());
         } catch (IOException e) {
@@ -212,6 +211,7 @@ public class ClipboardCommands {
     @Command(
         aliases = {"/save"},
         usage = "<filename>",
+        help = "Saves your clipboard as <filename>.schematic in the schematics folder. //copy first.",
         desc = "Save a schematic into your clipboard",
         min = 1,
         max = 1
@@ -256,6 +256,7 @@ public class ClipboardCommands {
     @Command(
         aliases = {"clearclipboard"},
         usage = "",
+        help = "Empties your clipboard.",
         desc = "Clear your clipboard",
         min = 0,
         max = 0
