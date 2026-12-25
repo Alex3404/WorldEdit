@@ -27,7 +27,7 @@ import com.sk89q.worldedit.data.BlockData;
  *
  * @author sk89q
  */
-public class BaseBlock {
+public class BaseBlock implements Cloneable {
     /**
      * BaseBlock type.
      */
@@ -55,6 +55,19 @@ public class BaseBlock {
     public BaseBlock(int type, int data) {
         this.type = (short)type;
         this.data = (byte)data;
+    }
+
+    /**
+     * Shallow copy that keeps the subclass, so type and data are independent.
+     *
+     * @return copy
+     */
+    public BaseBlock copy() {
+        try {
+            return (BaseBlock) super.clone();
+        } catch (CloneNotSupportedException e) {
+            throw new AssertionError(e);
+        }
     }
 
     /**
