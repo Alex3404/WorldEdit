@@ -19,6 +19,8 @@
 
 package com.sk89q.worldedit;
 
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import com.sk89q.jnbt.*;
 import com.sk89q.worldedit.blocks.*;
 import com.sk89q.worldedit.data.*;
@@ -126,7 +128,7 @@ public class CuboidClipboard {
             return;
         }
         boolean reverse = angle < 0;
-        int numRotations = (int)Math.floor(angle / 90.0);
+        int numRotations = Math.abs(angle / 90);
 
         int width = getWidth();
         int length = getLength();
@@ -398,9 +400,19 @@ public class CuboidClipboard {
 
         // Build and output
         CompoundTag schematicTag = new CompoundTag("Schematic", schematic);
-        NBTOutputStream stream = new NBTOutputStream(new FileOutputStream(path));
-        stream.writeTag(schematicTag);
-        stream.close();
+        // Write beside the target, so a failed save keeps the old file
+        File temp = new File(path.getPath() + ".tmp");
+        try {
+            NBTOutputStream stream = new NBTOutputStream(new FileOutputStream(temp));
+            try {
+                stream.writeTag(schematicTag);
+            } finally {
+                stream.close();
+            }
+            Files.move(temp.toPath(), path.toPath(), StandardCopyOption.ATOMIC_MOVE);
+        } finally {
+            temp.delete();
+        }
     }
 
     /**
