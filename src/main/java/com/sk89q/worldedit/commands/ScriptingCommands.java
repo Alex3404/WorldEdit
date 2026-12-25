@@ -36,6 +36,7 @@ public class ScriptingCommands {
     @Command(
         aliases = {"cs"},
         usage = "<filename> [args...]",
+        help = "Runs a .js CraftScript from the craftscripts folder with the given arguments.",
         desc = "Execute a CraftScript",
         min = 1,
         max = -1
@@ -61,6 +62,7 @@ public class ScriptingCommands {
     @Command(
         aliases = {".s"},
         usage = "[args...]",
+        help = "Runs your last CraftScript again.",
         desc = "Execute last CraftScript",
         min = 0,
         max = -1
