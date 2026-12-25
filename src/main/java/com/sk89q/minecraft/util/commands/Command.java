@@ -47,6 +47,11 @@ public @interface Command {
      * A short description for the command.
      */
     String desc();
+
+    /**
+     * A longer explanation, shown by help.
+     */
+    String help() default "";
     
     /**
      * The minimum number of arguments. This should be 0 or above.
