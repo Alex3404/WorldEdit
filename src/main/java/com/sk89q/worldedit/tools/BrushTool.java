@@ -184,14 +184,13 @@ public class BrushTool implements TraceTool {
         Mask existingMask = editSession.getMask();
         if (existingMask == null) {
             editSession.setMask(mask);
-        } else if (existingMask instanceof CombinedMask) {
-            ((CombinedMask) existingMask).add(mask);
-        } else {
-            CombinedMask newMask = new CombinedMask(existingMask);
-            newMask.add(mask);
-            editSession.setMask(newMask);
+        } else if (mask != null) {
+            // A new object: the existing one is the player's global mask
+            CombinedMask both = new CombinedMask(existingMask);
+            both.add(mask);
+            editSession.setMask(both);
         }
-        
+
         try {
             brush.build(editSession, target, material, size);
         } catch (MaxChangedBlocksException e) {
