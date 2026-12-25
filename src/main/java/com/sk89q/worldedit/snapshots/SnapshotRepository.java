@@ -21,6 +21,7 @@ package com.sk89q.worldedit.snapshots;
 import com.sk89q.worldedit.data.MissingWorldException;
 import java.io.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
@@ -217,7 +218,9 @@ public class SnapshotRepository {
      * @throws InvalidSnapshotException
      */
     public Snapshot getSnapshot(String name) throws InvalidSnapshotException {
-        if (!isValidSnapshotName(name)) {
+        // Checked as text, so that symlinked backups keep working
+        if (Arrays.asList(name.split("[/\\\\]")).contains("..")
+                || !isValidSnapshotName(name)) {
             throw new InvalidSnapshotException();
         }
 
