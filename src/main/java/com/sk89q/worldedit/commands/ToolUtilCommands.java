@@ -36,6 +36,7 @@ public class ToolUtilCommands {
     @Command(
         aliases = {"/", ","},
         usage = "[on|off]",
+        help = "Turns the super pickaxe on or off.",
         desc = "Toggle the super pickaxe pickaxe function",
         min = 0,
         max = 1
@@ -68,6 +69,7 @@ public class ToolUtilCommands {
 
     @Command(
         aliases = {"superpickaxe", "pickaxe", "sp"},
+        help = "Chooses how the super pickaxe breaks: single, area or recur.",
         desc = "Select super pickaxe mode"
     )
     @NestedCommand({SuperPickaxeCommands.class})
@@ -78,6 +80,7 @@ public class ToolUtilCommands {
 
     @Command(
         aliases = {"tool"},
+        help = "Binds a tool to the item you hold, such as info, tree or repl. /none removes it.",
         desc = "Select a tool to bind"
     )
     @NestedCommand({ToolCommands.class})
@@ -89,6 +92,7 @@ public class ToolUtilCommands {
     @Command(
         aliases = {"mask"},
         usage = "[mask]",
+        help = "Limits the brush you hold to matching blocks. Give no mask to turn it off.",
         desc = "Set the brush mask",
         min = 0,
         max = -1
@@ -110,6 +114,7 @@ public class ToolUtilCommands {
     @Command(
         aliases = {"mat", "material", "fill"},
         usage = "[pattern]",
+        help = "Sets the block or mix the held brush places.",
         desc = "Set the brush material",
         min = 1,
         max = 1
@@ -126,6 +131,7 @@ public class ToolUtilCommands {
     @Command(
             aliases = {"range"},
             usage = "[pattern]",
+            help = "Sets how far away the held brush reaches.",
             desc = "Set the brush range",
             min = 1,
             max = 1
@@ -142,6 +148,7 @@ public class ToolUtilCommands {
     @Command(
         aliases = {"size"},
         usage = "[pattern]",
+        help = "Sets the radius of the held brush.",
         desc = "Set the brush size",
         min = 1,
         max = 1
