@@ -87,7 +87,6 @@ public class BlockVector2D extends Vector2D {
      */
     @Override
     public int hashCode() {
-        return (Integer.valueOf((int)x).hashCode() >> 13) ^
-                Integer.valueOf((int)z).hashCode();
+        return ((int)x << 16) | ((int)z & 0xffff);
     }
 }
