@@ -2,6 +2,9 @@ name: WorldEdit
 main: com.sk89q.worldedit.bukkit.WorldEditPlugin
 version: ${project.version}
 commands:
+    /help:
+        description: Show WorldEdit help
+        usage: /<command> [page | command]
     chunkinfo:
         description: Get information about the chunk that you are inside
         usage: /<command> 
@@ -10,10 +13,6 @@ commands:
         description: List chunks that your selection includes
         usage: /<command> 
         permissions: 'worldedit.listchunks'
-    delchunks:
-        description: Delete chunks that your selection includes
-        usage: /<command> 
-        permissions: 'worldedit.delchunks'
     /load:
         description: Load a schematic into your clipboard
         usage: /<command> <filename>
