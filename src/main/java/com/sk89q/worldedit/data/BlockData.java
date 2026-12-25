@@ -20,6 +20,7 @@
 package com.sk89q.worldedit.data;
 
 import com.sk89q.worldedit.CuboidClipboard.FlipDirection;
+import com.sk89q.worldedit.Vector;
 import com.sk89q.worldedit.blocks.BlockID;
 
 /**
@@ -60,12 +61,12 @@ public final class BlockData {
         case BlockID.POWERED_RAIL:
         case BlockID.DETECTOR_RAIL:
             switch (data & 0x7) {
-            case 0: return 1;
-            case 1: return 0;
-            case 2: return 5;
-            case 3: return 4;
-            case 4: return 2;
-            case 5: return 3;
+            case 0: return 1 | (data & 0x8);
+            case 1: return 0 | (data & 0x8);
+            case 2: return 5 | (data & 0x8);
+            case 3: return 4 | (data & 0x8);
+            case 4: return 2 | (data & 0x8);
+            case 5: return 3 | (data & 0x8);
             }
             break;
 
@@ -130,6 +131,7 @@ public final class BlockData {
             }
             break;
 
+        case BlockID.BED:
         case BlockID.REDSTONE_REPEATER_OFF:
         case BlockID.REDSTONE_REPEATER_ON:
             int dir = data & 0x03;
@@ -154,13 +156,13 @@ public final class BlockData {
         case BlockID.PISTON_BASE:
         case BlockID.PISTON_STICKY_BASE:
         case BlockID.PISTON_EXTENSION:
-            switch(data) {
-            case 0: return 0;
-            case 1: return 1;
-            case 2: return 5;
-            case 3: return 4;
-            case 4: return 2;
-            case 5: return 3;
+            switch(data & 0x7) {
+            case 0: return 0 | (data & 0x8);
+            case 1: return 1 | (data & 0x8);
+            case 2: return 5 | (data & 0x8);
+            case 3: return 4 | (data & 0x8);
+            case 4: return 2 | (data & 0x8);
+            case 5: return 3 | (data & 0x8);
             }
         }
 
@@ -201,12 +203,12 @@ public final class BlockData {
         case BlockID.POWERED_RAIL:
         case BlockID.DETECTOR_RAIL:
             switch (data & 0x7) {
-            case 1: return 0;
-            case 0: return 1;
-            case 5: return 2;
-            case 4: return 3;
-            case 2: return 4;
-            case 3: return 5;
+            case 1: return 0 | (data & 0x8);
+            case 0: return 1 | (data & 0x8);
+            case 5: return 2 | (data & 0x8);
+            case 4: return 3 | (data & 0x8);
+            case 2: return 4 | (data & 0x8);
+            case 3: return 5 | (data & 0x8);
             }
             break;
 
@@ -271,6 +273,7 @@ public final class BlockData {
             }
             break;
 
+        case BlockID.BED:
         case BlockID.REDSTONE_REPEATER_OFF:
         case BlockID.REDSTONE_REPEATER_ON:
             int dir = data & 0x03;
@@ -295,17 +298,31 @@ public final class BlockData {
         case BlockID.PISTON_BASE:
         case BlockID.PISTON_STICKY_BASE:
         case BlockID.PISTON_EXTENSION:
-            switch(data) {
-            case 0: return 0;
-            case 1: return 1;
-            case 5: return 2;
-            case 4: return 3;
-            case 2: return 4;
-            case 3: return 5;
+            switch(data & 0x7) {
+            case 0: return 0 | (data & 0x8);
+            case 1: return 1 | (data & 0x8);
+            case 5: return 2 | (data & 0x8);
+            case 4: return 3 | (data & 0x8);
+            case 2: return 4 | (data & 0x8);
+            case 3: return 5 | (data & 0x8);
             }
         }
 
         return data;
+    }
+
+    /**
+     * Get the position of the other half of a bed.
+     * 
+     * @param pt position of one half
+     * @param data data value of that half
+     * @return
+     */
+    public static Vector bedPartner(Vector pt, int data) {
+        int[][] toHead = { {0, 1}, {-1, 0}, {0, -1}, {1, 0} };
+        int[] offset = toHead[data & 0x3];
+        int sign = (data & 0x8) != 0 ? -1 : 1; // 0x8 marks the head
+        return pt.add(sign * offset[0], 0, sign * offset[1]);
     }
 
     /**
@@ -436,6 +453,7 @@ public final class BlockData {
 
         case BlockID.PUMPKIN:
         case BlockID.JACKOLANTERN:
+        case BlockID.BED:
         case BlockID.REDSTONE_REPEATER_OFF:
         case BlockID.REDSTONE_REPEATER_ON:
             switch (data & 0x3) {
