@@ -44,6 +44,7 @@ public class SnapshotCommands {
 
     @Command(aliases = {"list"},
     usage = "[num]",
+    help = "Lists the newest world backups, 5 by default, up to 40.",
     desc = "List snapshots",
     min = 0,
     max = 1)
@@ -94,6 +95,7 @@ public class SnapshotCommands {
 
     @Command(aliases = {"use"},
     usage = "<snapshot>",
+    help = "Chooses which backup to restore from, by name, or latest.",
     desc = "Choose a snapshot to use",
     min = 1,
     max = 1)
@@ -137,6 +139,7 @@ public class SnapshotCommands {
 
     @Command(aliases = {"before"},
     usage = "<date>",
+    help = "Chooses the newest backup made before a date or time.",
     desc = "Choose the nearest snapshot before a date",
     min = 1,
     max = -1)
@@ -176,6 +179,7 @@ public class SnapshotCommands {
 
     @Command(aliases = {"after"},
     usage = "<date>",
+    help = "Chooses the oldest backup made after a date or time.",
     desc = "Choose the nearest snapshot after a date",
     min = 1,
     max = -1)
