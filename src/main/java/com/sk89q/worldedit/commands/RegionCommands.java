@@ -45,6 +45,7 @@ public class RegionCommands {
     @Command(
         aliases = {"/set"},
         usage = "<block>",
+        help = "Fills the whole selection with a block. Select an area first with //pos1 and //pos2 or the wand. <block> is a name or ID, such as stone or 35:14, or a mix like 50%stone,50%dirt. ",
         desc = "Set all the blocks inside the selection to a block",
         min = 1,
         max = 1
@@ -72,6 +73,7 @@ public class RegionCommands {
     @Command(
         aliases = {"/replace"},
         usage = "[from-block] <to-block>",
+        help = "Swaps blocks inside the selection: //replace dirt stone. With only one block, replaces everything that is not air. Select an area first with //pos1 and //pos2 or the wand. ",
         desc = "Replace all blocks in the selection with another",
         min = 1,
         max = 2
@@ -106,6 +108,7 @@ public class RegionCommands {
     @Command(
         aliases = {"/overlay"},
         usage = "<block>",
+        help = "Lays a block on top of the highest blocks in the selection, such as snow or grass. Select an area first with //pos1 and //pos2 or the wand. ",
         desc = "Set a block on top of blocks in the region",
         min = 1,
         max = 1
@@ -132,6 +135,7 @@ public class RegionCommands {
     @Command(
         aliases = {"/naturalize"},
         usage = "",
+        help = "Turns stone, dirt and grass in the selection into natural layers: grass, dirt, then stone. Select an area first with //pos1 and //pos2 or the wand. ",
         desc = "3 layers of dirt on top then rock below",
         min = 0,
         max = 0
@@ -150,6 +154,7 @@ public class RegionCommands {
     @Command(
         aliases = {"/walls"},
         usage = "<block>",
+        help = "Builds the four sides of the selection, without floor or ceiling. Select an area first with //pos1 and //pos2 or the wand. ",
         desc = "Build the four sides of the selection",
         min = 1,
         max = 1
@@ -174,6 +179,7 @@ public class RegionCommands {
     @Command(
         aliases = {"/faces", "/outline"},
         usage = "<block>",
+        help = "Builds walls, floor and ceiling around the selection. Select an area first with //pos1 and //pos2 or the wand. ",
         desc = "Build the walls, ceiling, and floor of a selection",
         min = 1,
         max = 1
@@ -199,6 +205,7 @@ public class RegionCommands {
         aliases = {"/smooth"},
         usage = "[iterations]",
         flags = "n",
+        help = "Evens out the terrain height in the selection. Iterations default to 1. -n only counts natural blocks. Select an area first with //pos1 and //pos2 or the wand. ",
         desc = "Smooth the elevation in the selection",
         min = 0,
         max = 1
@@ -213,6 +220,9 @@ public class RegionCommands {
         if (args.argsLength() > 0) {
             iterations = args.getInteger(0);
         }
+        if (!we.checkSmoothIterations(player, iterations)) {
+            return;
+        }
 
         HeightMap heightMap = new HeightMap(editSession, session.getSelection(player.getWorld()), args.hasFlag('n'));
         HeightMapFilter filter = new HeightMapFilter(new GaussianKernel(5, 1.0));
@@ -225,6 +235,7 @@ public class RegionCommands {
         aliases = {"/move"},
         usage = "[count] [direction] [leave-id]",
         flags = "s",
+        help = "Moves the selection's blocks by [count]. Direction is north, south, east, west, up or down; by default the way you look. [leave-id] fills the space left behind. -s moves the selection too.",
         desc = "Move the contents of the selection",
         min = 0,
         max = 3
@@ -271,6 +282,7 @@ public class RegionCommands {
         aliases = {"/stack"},
         usage = "[count] [direction]",
         flags = "sa",
+        help = "Repeats the selection [count] times in a row. Direction is north, south, east, west, up or down; by default the way you look. -s moves the selection along, -a skips air.",
         desc = "Repeat the contents of the selection",
         min = 0,
         max = 2
@@ -307,6 +319,7 @@ public class RegionCommands {
     @Command(
         aliases = {"/regen"},
         usage = "",
+        help = "Regenerates the selected area as the world seed made it, discarding changes. Select an area first with //pos1 and //pos2 or the wand. ",
         desc = "Regenerates the contents of the selection",
         min = 0,
         max = 0
@@ -318,10 +331,7 @@ public class RegionCommands {
             throws WorldEditException {
         
         Region region = session.getSelection(player.getWorld());
-        Mask mask = session.getMask();
-        session.setMask(null);
         player.getWorld().regenerate(region, editSession);
-        session.setMask(mask);
         player.print("Region regenerated.");
     }
 }
