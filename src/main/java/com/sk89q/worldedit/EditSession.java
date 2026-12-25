@@ -27,10 +27,12 @@ import java.util.Stack;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Random;
 import com.sk89q.worldedit.regions.*;
 import com.sk89q.worldedit.util.TreeGenerator;
 import com.sk89q.worldedit.bags.*;
+import com.sk89q.worldedit.data.BlockData;
 import com.sk89q.worldedit.blocks.*;
 import com.sk89q.worldedit.masks.Mask;
 import com.sk89q.worldedit.patterns.*;
@@ -175,6 +177,17 @@ public class EditSession {
 
         int existing = world.getBlockType(pt);
 
+        // Removing a bed's head first drops a bed item, so take the foot first
+        if (existing == BlockID.BED && type != BlockID.BED) {
+            int data = world.getBlockData(pt);
+            if ((data & 0x8) != 0) {
+                Vector foot = BlockData.bedPartner(pt, data);
+                if (world.getBlockType(foot) == BlockID.BED) {
+                    world.setBlockType(foot, BlockID.AIR);
+                }
+            }
+        }
+
         // Clear the container block so that it doesn't drop items
         if (BlockType.isContainerBlock(existing) && blockBag == null) {
             world.clearContainerBlockContents(pt);
@@ -255,7 +268,16 @@ public class EditSession {
         }
         // }
 
-        current.put(pt.toBlockVector(), block);
+        // A copy, because rotating or flipping the clipboard edits its blocks
+        current.put(pt.toBlockVector(), block.copy());
+
+        // The server destroys a bed's other half too, so remember it first
+        if (getBlockType(pt) == BlockID.BED && block.getType() != BlockID.BED) {
+            Vector partner = BlockData.bedPartner(pt, getBlockData(pt));
+            if (getBlockType(partner) == BlockID.BED) {
+                rememberChange(partner, getBlock(partner), new BaseBlock(BlockID.AIR));
+            }
+        }
 
         return smartSetBlock(pt, block);
     }
@@ -552,18 +574,73 @@ public class EditSession {
             return;
         }
 
+        // The client merges a slab that arrives on top of an equal one, so
+        // send slabs after everything else, from the top down
+        Map<BlockVector, BaseBlock> after = new LinkedHashMap<BlockVector, BaseBlock>();
         for (Map.Entry<BlockVector, BaseBlock> entry : queueAfter) {
-            BlockVector pt = (BlockVector) entry.getKey();
-            rawSetBlock(pt, (BaseBlock) entry.getValue());
+            after.put(entry.getKey(), entry.getValue());
+        }
+        List<BlockVector> slabs = new ArrayList<BlockVector>();
+        // Any later block update retracts an unpowered extended piston, so
+        // these go after everything else, heads before bases
+        List<BlockVector> heads = new ArrayList<BlockVector>();
+        List<BlockVector> pistons = new ArrayList<BlockVector>();
+        for (Map.Entry<BlockVector, BaseBlock> entry : after.entrySet()) {
+            int type = entry.getValue().getType();
+            if (type == BlockID.PISTON_EXTENSION) {
+                heads.add(entry.getKey());
+            } else if ((type == BlockID.PISTON_BASE || type == BlockID.PISTON_STICKY_BASE)
+                    && (entry.getValue().getData() & 0x8) != 0) {
+                pistons.add(entry.getKey());
+            } else if (type == BlockID.STEP) {
+                slabs.add(entry.getKey());
+            } else {
+                rawSetBlock(entry.getKey(), entry.getValue());
+            }
+        }
+        Collections.sort(slabs, new Comparator<BlockVector>() {
+            public int compare(BlockVector a, BlockVector b) {
+                return b.getBlockY() - a.getBlockY();
+            }
+        });
+        for (BlockVector pt : slabs) {
+            rawSetBlock(pt, after.get(pt));
         }
 
         // We don't want to place these blocks if other blocks were missing
         // because it might cause the items to drop
         if (blockBag == null || missingBlocks.size() == 0) {
+            // A lone bed half breaks on the next neighbour update, so place
+            // the two halves of each bed back to back
+            Map<BlockVector, List<Map.Entry<BlockVector, BaseBlock>>> beds =
+                    new LinkedHashMap<BlockVector, List<Map.Entry<BlockVector, BaseBlock>>>();
+
             for (Map.Entry<BlockVector, BaseBlock> entry : queueLast) {
                 BlockVector pt = (BlockVector) entry.getKey();
-                rawSetBlock(pt, (BaseBlock) entry.getValue());
+                BaseBlock block = (BaseBlock) entry.getValue();
+                if (block.getType() != BlockID.BED) {
+                    rawSetBlock(pt, block);
+                    continue;
+                }
+
+                BlockVector foot = (block.getData() & 0x8) == 0 ? pt
+                        : BlockData.bedPartner(pt, block.getData()).toBlockVector();
+                if (!beds.containsKey(foot)) {
+                    beds.put(foot, new ArrayList<Map.Entry<BlockVector, BaseBlock>>());
+                }
+                beds.get(foot).add(entry);
             }
+
+            for (List<Map.Entry<BlockVector, BaseBlock>> bed : beds.values()) {
+                for (Map.Entry<BlockVector, BaseBlock> entry : bed) {
+                    rawSetBlock(entry.getKey(), entry.getValue());
+                }
+            }
+        }
+
+        heads.addAll(pistons);
+        for (BlockVector pt : heads) {
+            rawSetBlock(pt, after.get(pt));
         }
 
         queueAfter.clear();
