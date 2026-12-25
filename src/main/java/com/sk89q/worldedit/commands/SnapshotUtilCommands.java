@@ -45,6 +45,7 @@ public class SnapshotUtilCommands {
     private static Logger logger = Logger.getLogger("Minecraft.WorldEdit");
 
     @Command(aliases = {"snapshot", "snap"},
+    help = "Manages world backups: list, use, before, after. Then //restore.",
     desc = "Snapshot commands")
     @NestedCommand({SnapshotCommands.class})
     public static void snapshot(CommandContext args, WorldEdit we,
@@ -54,6 +55,7 @@ public class SnapshotUtilCommands {
 
     @Command(aliases = {"restore", "/restore"},
     usage = "[snapshot]",
+    help = "Restores the selection from a world backup. Without a name, uses the chosen or latest one. Select an area first with //pos1 and //pos2 or the wand. ",
     desc = "Restore the selection from a snapshot",
     min = 0,
     max = 1)
