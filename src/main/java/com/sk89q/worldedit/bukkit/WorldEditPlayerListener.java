@@ -80,7 +80,15 @@ public class WorldEditPlayerListener extends PlayerListener {
 
         String[] split = event.getMessage().split(" ");
         
-        if (plugin.getWorldEdit().handleCommand(wrapPlayer(event.getPlayer()), split)) {
+        String name = split.length == 0 || split[0].length() == 0 ? ""
+                : split[0].substring(1).toLowerCase();
+        LocalPlayer player = wrapPlayer(event.getPlayer());
+
+        if (plugin.getWorldEdit().handleCommand(player, split)) {
+            event.setCancelled(true);
+        } else if (!name.startsWith("/")
+                && plugin.getServer().getPluginCommand(name) == null
+                && plugin.getWorldEdit().getHelp().suggestSingle(player, name)) {
             event.setCancelled(true);
         }
     }
