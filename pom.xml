@@ -23,25 +23,44 @@
 
   <repositories>
     <repository>
-      <id>sk89q-mvn2</id>
-      <url>http://mvn2.sk89q.com/repo</url>
+      <id>enginehub</id>
+      <url>https://maven.enginehub.org/repo/</url>
+    </repository>
+    <repository>
+      <id>legacyminecraft</id>
+      <url>https://repository.johnymuffin.com/repository/maven-public/</url>
     </repository>
   </repositories>
 
   <dependencies>
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.13.2</version>
+      <scope>test</scope>
+    </dependency>
+
     <!-- Used for Permissions support (this version has both the legacy API 
       and the new Permissions API to compile against -->
     <dependency>
       <groupId>com.sk89q</groupId>
       <artifactId>dummypermscompat</artifactId>
       <version>1.4</version>
+      <!-- its transitive Bukkit is newer than 1.7.3 and would shadow ours -->
+      <exclusions>
+        <exclusion>
+          <groupId>org.bukkit</groupId>
+          <artifactId>bukkit</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
 
-    <!-- Bukkit -->
+    <!-- Bukkit: Project Poseidon, the maintained Beta 1.7.3 server -->
     <dependency>
-      <groupId>org.bukkit</groupId>
-      <artifactId>bukkit</artifactId>
-      <version>0.0.1-SNAPSHOT</version>
+      <groupId>com.legacyminecraft.poseidon</groupId>
+      <artifactId>poseidon-craftbukkit</artifactId>
+      <version>1.1.12-261108-0541-6943873</version>
+      <scope>provided</scope>
     </dependency>
 
     <!-- Archive reading library for snapshots -->
@@ -110,7 +129,6 @@
         <configuration>
           <archive>
             <addMavenDescriptor>true</addMavenDescriptor>
-            <pomPropertiesFile>true</pomPropertiesFile>
             <manifest>
               <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
               <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
@@ -170,4 +188,4 @@
       </plugin>
     </plugins>
   </build>
-</project>
+</project>
