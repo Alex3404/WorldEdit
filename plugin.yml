@@ -10,10 +10,6 @@ commands:
         description: List chunks that your selection includes
         usage: /<command> 
         permissions: 'worldedit.listchunks'
-    delchunks:
-        description: Delete chunks that your selection includes
-        usage: /<command> 
-        permissions: 'worldedit.delchunks'
     /load:
         description: Load a schematic into your clipboard
         usage: /<command> <filename>
