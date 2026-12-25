@@ -35,6 +35,7 @@ public class NavigationCommands {
     @Command(
         aliases = {"unstuck"},
         usage = "",
+        help = "Moves you up out of the blocks you are stuck in.",
         desc = "Escape from being stuck inside a block",
         min = 0,
         max = 0
@@ -51,6 +52,7 @@ public class NavigationCommands {
     @Command(
         aliases = {"ascend"},
         usage = "[# of levels]",
+        help = "Teleports you up to the next floor above, or several floors.",
         desc = "Go up a floor",
         min = 0,
         max = 1
@@ -65,9 +67,8 @@ public class NavigationCommands {
         } else {
             levelsToAscend = args.getInteger(0);
         }
-        int ascentLevels = 1;
-        while (player.ascendLevel() && levelsToAscend != ascentLevels) {
-            ++ascentLevels;
+        int ascentLevels = 0;
+        while (player.ascendLevel() && ++ascentLevels < levelsToAscend) {
         }
         if (ascentLevels == 0) {
             player.printError("No free spot above you found.");
@@ -80,6 +81,7 @@ public class NavigationCommands {
     @Command(
         aliases = {"descend"},
         usage = "[# of floors]",
+        help = "Teleports you down to the next floor below, or several floors.",
         desc = "Go down a floor",
         min = 0,
         max = 1
@@ -94,12 +96,11 @@ public class NavigationCommands {
         } else {
             levelsToDescend = args.getInteger(0);
         }
-        int descentLevels = 1;
-        while (player.descendLevel() && levelsToDescend != descentLevels) {
-            ++descentLevels;
+        int descentLevels = 0;
+        while (player.descendLevel() && ++descentLevels < levelsToDescend) {
         }
         if (descentLevels == 0) {
-            player.printError("No free spot above you found.");
+            player.printError("No free spot below you found.");
         } else {
             player.print((descentLevels != 1) ? "Descended " + Integer.toString(descentLevels) + " levels." : "Descended a level.");
         }
@@ -109,6 +110,7 @@ public class NavigationCommands {
     @Command(
         aliases = {"ceil"},
         usage = "[clearance]",
+        help = "Teleports you just below the ceiling. [clearance] leaves extra room above your head.",
         desc = "Go to the celing",
         min = 0,
         max = 1
@@ -132,6 +134,7 @@ public class NavigationCommands {
     @Command(
         aliases = {"thru"},
         usage = "",
+        help = "Takes you through the wall you are facing.",
         desc = "Passthrough walls",
         min = 0,
         max = 0
@@ -151,6 +154,7 @@ public class NavigationCommands {
     @Command(
         aliases = {"jumpto"},
         usage = "",
+        help = "Teleports you to the block you are looking at.",
         desc = "Teleport to a location",
         min = 0,
         max = 0
@@ -172,6 +176,7 @@ public class NavigationCommands {
     @Command(
         aliases = {"up"},
         usage = "<block>",
+        help = "Lifts you <block> blocks straight up and places glass under your feet.",
         desc = "Go upwards some distance",
         min = 1,
         max = 1
